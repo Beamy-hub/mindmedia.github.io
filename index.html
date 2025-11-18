@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>โครงการ Mind Media | สื่อสร้างสมดุลใจ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* palette (Inside Out inspired) */
+    --joy: #ffd166;   /* yellow */
+    --sadness: #48aaff; /* blue */
+    --anger: #ff4d4d; /* red */
+    --fear: #a569ff;  /* purple */
+    --disgust: #7ad39a; /* green */
+    --text: #241212;
+    --muted: #6a3b3b;
+    --card-bg: rgba(255,255,255,0.18);
+    --card-border: rgba(36,18,18,0.06);
+    --radius: 16px;
+    font-family: "Kanit", sans-serif;
+  }
+
+  /* base font slightly larger for readability */
+  html,body { height:100%; margin:0; font-size:16px; }
+  body{
+    margin:0;
+    color:var(--text);
+    line-height:1.75;
+    background: linear-gradient(120deg,#fff8ef 0%, #fff4fb 60%);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* -------------------------
+     BACKGROUND LAYERS & EFFECTS
+     ------------------------- */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    will-change: transform;
+  }
+  .bg-gradient {
+    position:absolute; inset:-20%;
+    background: radial-gradient(closest-side at 20% 25%, rgba(255,220,140,0.18) 0%, transparent 30%),
+                radial-gradient(closest-side at 80% 70%, rgba(120,190,255,0.14) 0%, transparent 28%),
+                linear-gradient(135deg, rgba(255,245,235,0.5), rgba(255,240,250,0.5));
+    filter: saturate(1.05) contrast(1.02);
+    transform: scale(1.05);
+    animation: slowShift 28s ease-in-out infinite;
+  }
+  @keyframes slowShift {
+    0% { transform: scale(1.03) translate3d(0,0,0); filter: hue-rotate(0deg); }
+    50% { transform: scale(1.05) translate3d(20px,-12px,0); filter: hue-rotate(-6deg); }
+    100% { transform: scale(1.03) translate3d(0,0,0); filter: hue-rotate(0deg); }
+  }
+
+  .blob { position:absolute; border-radius:50%; mix-blend-mode: screen; opacity:0.95; filter: blur(36px); will-change: transform; }
+  .blob.b1{ width:520px;height:520px;background:radial-gradient(circle, rgba(255,200,60,0.98), transparent 60%); top:4%; left:-10%; }
+  .blob.b2{ width:520px;height:520px;background:radial-gradient(circle, rgba(72,170,255,0.95), transparent 60%); bottom:-10%; right:-12%; }
+  .blob.b3{ width:420px;height:420px;background:radial-gradient(circle, rgba(255,90,90,0.96), transparent 60%); top:60%; left:12%; }
+  .blob.b4{ width:460px;height:460px;background:radial-gradient(circle, rgba(165,100,255,0.88), transparent 60%); top:24%; right:20%; }
+  .blob.b5{ width:360px;height:360px;background:radial-gradient(circle, rgba(120,200,110,0.86), transparent 60%); bottom:6%; left:6%; }
+
+  .particles {
+    position:absolute; inset:0; z-index:1;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255,255,255,0.08) 1px, transparent 1px),
+      radial-gradient(circle at 60% 40%, rgba(255,255,255,0.06) 1px, transparent 1px),
+      radial-gradient(circle at 80% 80%, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 1200px 1200px, 900px 900px, 700px 700px;
+    animation: particlesMove 48s linear infinite;
+    opacity: 0.8;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+  @keyframes particlesMove {
+    0% { transform: translateY(0px) translateX(0px) }
+    50% { transform: translateY(-120px) translateX(40px) }
+    100% { transform: translateY(0px) translateX(0px) }
+  }
+
+  .bg-waves { position:absolute; inset:0; z-index:2; opacity:0.7; pointer-events:none; mix-blend-mode:screen; }
+
+  .glow { position:absolute; border-radius:50%; pointer-events:none; filter: blur(10px); opacity:0.85; z-index:3; }
+  .glow.g1{ width:80px;height:80px; background: radial-gradient(circle, rgba(255,220,110,0.95), transparent 60%); top:10%; left:8%;}
+  .glow.g2{ width:110px;height:110px; background: radial-gradient(circle, rgba(60,150,255,0.9), transparent 60%); top:52%; left:78%;}
+  .glow.g3{ width:70px;height:70px; background: radial-gradient(circle, rgba(255,100,100,0.9), transparent 60%); top:72%; left:24%;}
+  .glow.g4{ width:90px;height:90px; background: radial-gradient(circle, rgba(170,90,200,0.88), transparent 60%); top:28%; left:54%;}
+  .glow.g5{ width:70px;height:70px; background: radial-gradient(circle, rgba(120,200,110,0.88), transparent 60%); bottom:12%; left:46%;}
+
+  .twinkle { position:absolute; width:2px; height:2px; background:rgba(255,255,255,0.9); border-radius:50%; filter: blur(0.6px); opacity:0.8; z-index:4; animation: twinkleAnim 2.8s linear infinite; }
+  @keyframes twinkleAnim { 0% { transform: scale(1); opacity:0.6; } 50% { transform: scale(1.6); opacity:1; } 100% { transform: scale(1); opacity:0.6; } }
+
+  /* -------------------------
+     PAGE CONTENT (z-index) 
+     ------------------------- */
+  header.site-header,
+  .page,
+  footer {
+    position: relative;
+    z-index: 10; /* above background decorations */
+  }
+
+  /* -------------------------
+     EXISTING STYLES (kept/adjusted)
+     ------------------------- */
+  .page {
+    display:grid;
+    grid-template-columns: 1fr 320px;
+    gap:28px;
+    max-width:1200px;
+    margin:28px auto;
+    padding:0 18px;
+    align-items:start;
+  }
+
+  @media (max-width:1000px){
+    .page { grid-template-columns: 1fr; padding:0 14px; }
+    .sidebar { order: 2; }
+  }
+
+  /* HEADER: centered and slightly larger typography */
+  header.site-header{
+    text-align:center;
+    padding:2.6rem 0 10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .brand {
+    display:inline-block;
+    background:linear-gradient(90deg,var(--anger),#8a0000);
+    color:#fff;
+    padding:14px 22px;
+    border-radius:12px;
+    font-weight:700;
+    font-size:2.0rem; /* increased */
+    line-height:1;
+  }
+  header .subtitle { color:var(--muted); margin-top:4px; font-size:1.05rem; } /* slightly larger */
+
+  .action-row {
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:center;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+  .game-ready-btn {
+    -webkit-appearance:none;
+    appearance:none;
+    border:0;
+    padding:14px 24px;
+    border-radius:14px;
+    background: linear-gradient(90deg,var(--anger),var(--joy));
+    color:#fff;
+    font-weight:800;
+    font-size:1.15rem; /* slightly larger */
+    box-shadow: 0 10px 24px rgba(255,90,90,0.12);
+    cursor:pointer;
+    transition: transform .18s ease, box-shadow .18s ease, opacity .18s;
+  }
+  .game-ready-note { color:var(--muted); font-size:0.98rem; }
+
+  article.section {
+    background: var(--card-bg);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+    backdrop-filter: blur(8px) saturate(120%);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding:20px; /* slightly more padding for readability */
+    margin-bottom:18px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.06);
+    overflow:hidden;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  article.section:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(0,0,0,0.09); }
+
+  .sec-header { display:flex; align-items:center; gap:12px; cursor:pointer; user-select:none; }
+  .sec-accent { width:10px; height:46px; border-radius:6px; flex:0 0 10px; } /* slightly taller accent */
+  .sec-title { font-size:1.35rem; font-weight:700; color:var(--text); } /* increased */
+  .sec-meta { color:var(--muted); font-size:0.95rem; margin-left:8px; }
+
+  .sec-toggle { margin-left:auto; background:transparent;border:0;color:var(--muted); font-size:1.18rem; padding:6px; border-radius:8px; transition: transform .22s ease; }
+  .sec-toggle[aria-expanded="true"] { transform:rotate(180deg); color:var(--text); }
+
+  .sec-body { margin-top:12px; overflow:hidden; transition: max-height .42s cubic-bezier(.2,.9,.2,1), opacity .32s ease, transform .32s ease; max-height:2000px; opacity:1; transform:translateY(0); }
+  .collapsed .sec-body { max-height:0; opacity:0; transform:translateY(-6px); }
+
+  .sec-title::after { content:""; display:block; height:4px; width:0; background:linear-gradient(90deg,var(--anger),var(--joy)); border-radius:4px; margin-top:10px; transition: width .45s ease; }
+  .section.in-view .sec-title::after { width:80px; }
+
+  .lead { color:#3b1b1b; margin-top:8px; font-size:1.03rem; }
+  table{ width:100%; border-collapse:collapse; margin-top:12px; font-size:1rem; }
+  th,td{ border:2px solid rgba(36,18,18,0.06); padding:12px; text-align:left; }
+  th{ background: linear-gradient(90deg,var(--anger),#8a0000); color:#fff; font-weight:700; }
+
+  .gallery { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:12px; }
+  .gallery img { width:100%; height:160px; object-fit:cover; border-radius:10px; display:block; }
+
+  .team-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:12px; }
+  .member { padding:14px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.22)); text-align:center; box-shadow:0 8px 20px rgba(0,0,0,0.04); }
+  .member img { width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid rgba(36,18,18,0.06); }
+
+  .sidebar { position:sticky; top:24px; align-self:start; padding:14px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.8)); box-shadow:0 6px 18px rgba(0,0,0,0.06); }
+  .toc { margin:6px 0; display:flex; flex-direction:column; gap:8px; }
+  .toc a { text-decoration:none; color:var(--text); padding:10px;border-radius:8px; transition:background .18s, transform .12s; display:flex; gap:8px; align-items:center; font-weight:600; }
+  .toc a:hover { background:rgba(0,0,0,0.03); transform:translateX(6px); }
+  .hotline { margin-top:12px; padding:12px; border-radius:10px; background: linear-gradient(90deg,var(--anger),#ff7b7b); color:#fff; font-weight:800; text-align:center; font-size:1rem; }
+
+  .section { opacity:0; transform:translateY(12px); transition: opacity .6s ease, transform .6s ease; }
+  .section.in-view { opacity:1; transform:translateY(0); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 20px;
+    background: rgba(36,18,18,0.92);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    z-index: 9999;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity .25s ease, transform .25s ease;
+    pointer-events: none;
+    font-weight:600;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+
+  a:focus, button:focus { outline:3px solid rgba(36,18,18,0.08); outline-offset:2px; }
+
+  @media (max-width:600px){
+    .game-ready-btn { font-size:1.05rem; padding:14px 18px; width:100%; max-width:460px; display:block; margin:8px auto; border-radius:12px; }
+    .page { padding:0 12px; gap:16px; }
+    .blob, .glow, .particles, .bg-waves { display:none; }
+    header.site-header { padding: 20px 0 6px; }
+    .brand { font-size:1.35rem; padding:10px 14px; }
+    .section { padding:14px; border-radius:12px; }
+    .sec-title { font-size:1.12rem; }
+    .sidebar { position:relative; top:auto; margin-top:6px; }
+  }
+
+  @media (max-width:420px){
+    body { font-size:15px; }
+    .brand { font-size:1.05rem; padding:8px 12px; }
+  }
+</style>
+</head>
+<body>
+  <!-- BACKGROUND LAYERS -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg-gradient"></div>
+
+    <!-- blobs -->
+    <div class="blob b1" data-speed="0.18"></div>
+    <div class="blob b2" data-speed="0.12"></div>
+    <div class="blob b3" data-speed="0.22"></div>
+    <div class="blob b4" data-speed="0.14"></div>
+    <div class="blob b5" data-speed="0.16"></div>
+
+    <!-- particles (CSS texture) -->
+    <div class="particles"></div>
+
+    <!-- waves (SVG overlay) -->
+    <svg class="bg-waves" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wgrad" x1="0" x2="1">
+          <stop offset="0%" stop-color="rgba(255,200,80,0.08)"/>
+          <stop offset="100%" stop-color="rgba(180,80,255,0.05)"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,120 C150,200 350,40 600,100 C850,160 1050,60 1200,120 L1200,200 L0,200 Z" fill="url(#wgrad)"></path>
+    </svg>
+
+    <!-- small glows foreground -->
+    <div class="glow g1"></div>
+    <div class="glow g2"></div>
+    <div class="glow g3"></div>
+    <div class="glow g4"></div>
+    <div class="glow g5"></div>
+
+    <!-- a few twinkles -->
+    <div class="twinkle" style="left:6%;top:8%;animation-delay:0s"></div>
+    <div class="twinkle" style="left:28%;top:22%;animation-delay:.6s"></div>
+    <div class="twinkle" style="left:52%;top:14%;animation-delay:1.1s"></div>
+    <div class="twinkle" style="left:82%;top:36%;animation-delay:.9s"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="brand">Mind Media</div>
+    <div class="subtitle">สื่อสร้างสมดุลใจ — ทีม Mind Media X Health Promotion Project Contest</div>
+
+    <!-- Action row: prepared game button (placeholder) -->
+    <div class="action-row" role="region" aria-label="พื้นที่ปุ่มเตรียมพร้อมเล่นเกม">
+      <button id="game-ready-btn" class="game-ready-btn" aria-pressed="false" aria-label="ปุ่มเตรียมพร้อมเล่นเกม">เตรียมพร้อมเล่นเกม</button>
+      <div class="game-ready-note muted">เกมการเรียนรู้จิตวิทยาและการดูแลตนเอง</div>
+    </div>
+  </header>
+
+  <div class="page">
+    <!-- main content -->
+    <main class="content" aria-live="polite">
+
+      <div style="margin-bottom:12px;">
+        <a class="button-back" href="index.html">← ย้อนกลับไปหน้าแรก</a>
+      </div>
+
+      <!-- All sections kept intact (content complete) -->
+      <article id="sec-overview" class="section" data-color="--joy" tabindex="0" aria-labelledby="t-overview">
+        <div class="sec-header" role="button" aria-controls="b-overview" tabindex="0">
+          <div class="sec-accent" style="background:var(--joy)"></div>
+          <div>
+            <div id="t-overview" class="sec-title">ภาพรวม</div>
+            <div class="sec-meta muted">นิยามและอาการเบื้องต้น</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ส่วนภาพรวม">▾</button>
+        </div>
+        <div id="b-overview" class="sec-body">
+          <p class="lead">ความเครียด (Stress) โดยนิยามทางจิตวิทยาและสรีรวิทยา หมายถึงภาวะที่ร่างกายและจิตใจเสียสมดุล...</p>
+          <p>ความเครียด (Stress) โดยนิยามทางจิตวิทยาและสรีรวิทยา หมายถึงภาวะที่ร่างกายและจิตใจเสียสมดุล ซึ่งเกิดจากปฏิกิริยาตอบสนองต่อสิ่งที่มาจากทั้งภายในและภายนอก ที่มาคุกคามหรือขัดขวางการทำงานหรือการพัฒนาตามปกติ อาการที่ตามมาอาจรวมถึงความวิตกกังวล ความโกรธ ความกลัว และความคับข้องใจ</p>
+        </div>
+      </article>
+
+      <article id="sec-stats" class="section" data-color="--sadness" tabindex="0" aria-labelledby="t-stats">
+        <div class="sec-header" role="button" aria-controls="b-stats" tabindex="0">
+          <div class="sec-accent" style="background:var(--sadness)"></div>
+          <div>
+            <div id="t-stats" class="sec-title">สถิติและความชุก</div>
+            <div class="sec-meta muted">ข้อมูลที่ควรรู้ในบริบทไทย</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ส่วนสถิติ">▾</button>
+        </div>
+        <div id="b-stats" class="sec-body">
+          <p>โรคซึมเศร้าเป็นโรคทางจิตเวชที่พบได้บ่อย โดยอัตราป่วยรายใหม่และความชุกในคนไทยอายุ 15 ปีขึ้นไปมีแนวโน้มเพิ่มขึ้นในช่วง พ.ศ. 2565–2567 วัยรุ่นเป็นกลุ่มเสี่ยงสูง การตระหนักรู้และการเฝ้าสังเกตอาการมีความสำคัญต่อการลดผลกระทบต่อคุณภาพชีวิต</p>
+          <p class="muted" style="font-size:0.92rem;">ที่มา: วรวรรณ จุฑา และคณะ, สำนักวิชาการสุขภาพจิต, กรมสุขภาพจิต (เข้าถึง 21 ต.ค. 2025)</p>
+        </div>
+      </article>
+
+      <article id="sec-gas" class="section" data-color="--anger" tabindex="0" aria-labelledby="t-gas">
+        <div class="sec-header" role="button" aria-controls="b-gas" tabindex="0">
+          <div class="sec-accent" style="background:var(--anger)"></div>
+          <div>
+            <div id="t-gas" class="sec-title">กลไกทางสรีรวิทยา</div>
+            <div class="sec-meta muted">GAS และแกน HPA</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ส่วนกลไกทางสรีรวิทยา">▾</button>
+        </div>
+        <div id="b-gas" class="sec-body">
+          <h4>General Adaptation Syndrome (GAS)</h4>
+          <p>ทฤษฎี GAS ของ Hans Selye อธิบายการตอบสนองความเครียดเป็น 3 ระยะ:</p>
+          <ul>
+            <li>ระยะเตือนภัย (Alarm)</li>
+            <li>ระยะปรับตัว (Resistance)</li>
+            <li>ระยะอ่อนล้า (Exhaustion)</li>
+          </ul>
+
+          <h4>แกน HPA และคอร์ติซอล</h4>
+          <p>การตอบสนองต่อความเครียดถูกควบคุมโดยแกน HPA ซึ่งปล่อยคอร์ติซอลเมื่อเผชิญความเครียด และเมื่อเรื้อรังอาจส่งผลต่อสมองและร่างกาย</p>
+        </div>
+      </article>
+
+      <article id="sec-effects" class="section" data-color="--fear" tabindex="0" aria-labelledby="t-effects">
+        <div class="sec-header" role="button" aria-controls="b-effects" tabindex="0">
+          <div class="sec-accent" style="background:var(--fear)"></div>
+          <div>
+            <div id="t-effects" class="sec-title">ผลกระทบต่อสมองและร่างกาย</div>
+            <div class="sec-meta muted">ผลที่ตรวจพบได้</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ส่วนผลกระทบ">▾</button>
+        </div>
+        <div id="b-effects" class="sec-body">
+          <ul>
+            <li>Hippocampus: อาจหดเล็กลง ส่งผลต่อความจำและการเรียนรู้</li>
+            <li>Amygdala: ทำงานมากขึ้น เพิ่มความตื่นตัวและความกังวล</li>
+            <li>Prefrontal Cortex: ลดการควบคุมอารมณ์และสมาธิ</li>
+          </ul>
+        </div>
+      </article>
+
+      <article id="sec-youth" class="section" data-color="--disgust" tabindex="0" aria-labelledby="t-youth">
+        <div class="sec-header" role="button" aria-controls="b-youth" tabindex="0">
+          <div class="sec-accent" style="background:var(--disgust)"></div>
+          <div>
+            <div id="t-youth" class="sec-title">บริบทวัยรุ่น</div>
+            <div class="sec-meta muted">แรงกดดันจากการเรียนและสื่อ</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ส่วนบริบทวัยรุ่น">▾</button>
+        </div>
+        <div id="b-youth" class="sec-body">
+          <p>วัยเรียนมัธยมไทยเผชิญแรงกดดันจากการศึกษา ครอบครัว และสังคม การสะสมของความเครียดหลายมิติเป็นปัจจัยสำคัญที่นำไปสู่ปัญหาสุขภาพจิต</p>
+        </div>
+      </article>
+
+      <article id="sec-management" class="section" data-color="--joy" tabindex="0" aria-labelledby="t-management">
+        <div class="sec-header" role="button" aria-controls="b-management" tabindex="0">
+          <div class="sec-accent" style="background:var(--joy)"></div>
+          <div>
+            <div id="t-management" class="sec-title">การจัดการและการรักษา</div>
+            <div class="sec-meta muted">ดูแลตนเองและการรักษาทางคลินิก</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ส่วนการจัดการ">▾</button>
+        </div>
+        <div id="b-management" class="sec-body">
+          <h4>การดูแลตนเอง</h4>
+          <ul>
+            <li>การออกกำลังกายเป็นประจำ</li>
+            <li>การฝึกผ่อนคลาย (หายใจลึก, สมาธิ)</li>
+            <li>ปรับทัศนคติและบันทึกอารมณ์</li>
+          </ul>
+          <h4>การรักษาทางคลินิก</h4>
+          <p>รวมถึงการใช้ยา จิตบำบัด และการติดตามผลโดยผู้เชี่ยวชาญ</p>
+        </div>
+      </article>
+
+      <article id="sec-help" class="section" data-color="--sadness" tabindex="0" aria-labelledby="t-help">
+        <div class="sec-header" role="button" aria-controls="b-help" tabindex="0">
+          <div class="sec-accent" style="background:var(--sadness)"></div>
+          <div>
+            <div id="t-help" class="sec-title">ช่องทางขอความช่วยเหลือ</div>
+            <div class="sec-meta muted">สายด่วนและเว็บไซต์ที่แนะนำ</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ช่องทางขอความช่วยเหลือ">▾</button>
+        </div>
+        <div id="b-help" class="sec-body">
+          <p>สายด่วนสุขภาพจิต: <strong>1323</strong> (ฟรี 24 ชั่วโมง)</p>
+          <p>เว็บไซต์กรมสุขภาพจิต: <a href="https://www.mentalhealth.go.th" target="_blank">mentalhealth.go.th</a></p>
+        </div>
+      </article>
+
+      <article id="sec-gallery" class="section" data-color="--joy" tabindex="0" aria-labelledby="t-gallery">
+        <div class="sec-header" role="button" aria-controls="b-gallery" tabindex="0">
+          <div class="sec-accent" style="background:linear-gradient(90deg,var(--anger),var(--joy))"></div>
+          <div>
+            <div id="t-gallery" class="sec-title">ภาพกิจกรรมและการพัฒนาโครงการ</div>
+            <div class="sec-meta muted">ภาพประกอบทีมและขั้นตอนการทำงาน</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ภาพกิจกรรม">▾</button>
+        </div>
+        <div id="b-gallery" class="sec-body">
+          <div class="gallery">
+            <figure class="gallery-item"><img src="team.jpg" alt="ภาพการประชุมทีม"></figure>
+            <figure class="gallery-item"><img src="ff.jpg" alt="ภาพการพัฒนาระบบ"></figure>
+          </div>
+          <p class="muted" style="margin-top:8px">* คลิกภาพเพื่อดูคำอธิบายเพิ่มเติม (ถ้ามี)</p>
+        </div>
+      </article>
+
+      <article id="sec-tools" class="section" data-color="--fear" tabindex="0" aria-labelledby="t-tools">
+        <div class="sec-header" role="button" aria-controls="b-tools" tabindex="0">
+          <div class="sec-accent" style="background:var(--fear)"></div>
+          <div>
+            <div id="t-tools" class="sec-title">นวัตกรรมและเครื่องมือที่ใช้</div>
+            <div class="sec-meta muted">เครื่องมือสำคัญของโครงการ</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย นวัตกรรม">▾</button>
+        </div>
+        <div id="b-tools" class="sec-body">
+          <table>
+            <tr><th>ลำดับ</th><th>เครื่องมือ / ทรัพยากร</th><th>การใช้งาน</th></tr>
+            <tr><td>1</td><td>Google Form</td><td>ใช้เก็บข้อมูลออนไลน์จากกลุ่มเป้าหมาย</td></tr>
+            <tr><td>2</td><td>Computer</td><td>ใช้ในการเข้าถึงและประมวลผลข้อมูลโครงการ</td></tr>
+            <tr><td>3</td><td>บุคลากรในทีม & ครูแนะแนว</td><td>ให้คำปรึกษาและสนับสนุนด้านเนื้อหา</td></tr>
+            <tr><td>4</td><td>ชมรม YC โรงเรียน</td><td>เป็นกลุ่มนำร่องในการทดลองใช้งานเว็บไซต์</td></tr>
+          </table>
+        </div>
+      </article>
+
+      <article id="sec-impact" class="section" data-color="--joy" tabindex="0" aria-labelledby="t-impact">
+        <div class="sec-header" role="button" aria-controls="b-impact" tabindex="0">
+          <div class="sec-accent" style="background:var(--joy)"></div>
+          <div>
+            <div id="t-impact" class="sec-title">ผลกระทบที่คาดว่าจะเกิดขึ้น</div>
+            <div class="sec-meta muted">ประโยชน์ระยะสั้นและยาว</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ผลกระทบ">▾</button>
+        </div>
+        <div id="b-impact" class="sec-body">
+          <ul>
+            <li>นักเรียนมีความเข้าใจอารมณ์และจัดการความเครียดได้ดีขึ้น</li>
+            <li>ลดความเสี่ยงต่อภาวะซึมเศร้าในกลุ่มเยาวชน</li>
+            <li>เพิ่มสมาธิ ความพร้อมในการเรียน และทักษะการแก้ปัญหา</li>
+            <li>ส่งเสริมการใช้สื่อดิจทัลอย่างมีวิจารณญาณ</li>
+            <li>สร้างวัฒนธรรมการดูแลสุขภาพจิตในโรงเรียนและชุมชน</li>
+          </ul>
+        </div>
+      </article>
+
+      <article id="sec-summary" class="section" data-color="--sadness" tabindex="0" aria-labelledby="t-summary">
+        <div class="sec-header" role="button" aria-controls="b-summary" tabindex="0">
+          <div class="sec-accent" style="background:var(--sadness)"></div>
+          <div>
+            <div id="t-summary" class="sec-title">ตารางสรุปภาพรวมโครงการ</div>
+            <div class="sec-meta muted">ข้อมูลสำคัญอย่างย่อ</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ตารางสรุป">▾</button>
+        </div>
+        <div id="b-summary" class="sec-body">
+          <table>
+            <tr><th>หัวข้อ</th><th>รายละเอียด</th></tr>
+            <tr><td>ชื่อโครงการ</td><td>Mind Media – สื่อสร้างสมดุลใจ</td></tr>
+            <tr><td>ทีมผู้จัดทำ</td><td>DetoxGen</td></tr>
+            <tr><td>สถานที่ดำเนินงาน</td><td>โรงเรียนสุรวิทยาคาร</td></tr>
+            <tr><td>กลุ่มเป้าหมาย</td><td>นักเรียนมัธยมศึกษา</td></tr>
+            <tr><td>ระยะเวลา</td><td>ปีงบประมาณ 2568 (ทดลองใช้ต่อเนื่อง 3 เดือน)</td></tr>
+          </table>
+        </div>
+      </article>
+
+      <article id="sec-refs" class="section" data-color="--fear" tabindex="0" aria-labelledby="t-refs">
+        <div class="sec-header" role="button" aria-controls="b-refs" tabindex="0">
+          <div class="sec-accent" style="background:var(--fear)"></div>
+          <div>
+            <div id="t-refs" class="sec-title">เอกสารอ้างอิง</div>
+            <div class="sec-meta muted">แหล่งข้อมูลที่ใช้อ้างอิง</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย เอกสารอ้างอิง">▾</button>
+        </div>
+        <div id="b-refs" class="sec-body">
+          <ul>
+            <li>กรมสุขภาพจิต. (2565). รายงานสถานการณ์สุขภาพจิตเด็กและวัยรุ่นไทย.</li>
+            <li>กระทรวงสาธารณสุข. (2566). ผลกระทบของความเครียดต่อพฤติกรรมและการเรียนของเยาวชน.</li>
+            <li>UNICEF. (2023). Children and digital media: Understanding the impact on mental health.</li>
+            <li>WHO. (2022). Adolescent mental health: Mapping actions of NGOs and governments.</li>
+            <li>WHO. (2020). Infodemic management: A key component of the COVID-19 global response.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article id="sec-contact" class="section" data-color="--joy" tabindex="0" aria-labelledby="t-contact">
+        <div class="sec-header" role="button" aria-controls="b-contact" tabindex="0">
+          <div class="sec-accent" style="background:var(--joy)"></div>
+          <div>
+            <div id="t-contact" class="sec-title">ช่องทางติดต่อและขอความช่วยเหลือ</div>
+            <div class="sec-meta muted">สายด่วนและแหล่งช่วยเหลือ</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ช่องทางติดต่อ">▾</button>
+        </div>
+        <div id="b-contact" class="sec-body">
+          <p>📞 สายด่วนสุขภาพจิต <strong>1323</strong> (บริการฟรี 24 ชั่วโมง)</p>
+          <p>🌐 <a href="https://www.mentalhealth.go.th" target="_blank">กรมสุขภาพจิต</a></p>
+          <p><button onclick="copyHotline()" style="margin-top:8px;padding:8px 12px;border-radius:8px;border:0;background:linear-gradient(90deg,var(--anger),#ff7b7b);color:#fff;font-weight:700">คัดลอกหมายเลข 1323</button></p>
+        </div>
+      </article>
+
+      <article id="sec-team" class="section" data-color="--sadness" tabindex="0" aria-labelledby="t-team">
+        <div class="sec-header" role="button" aria-controls="b-team" tabindex="0">
+          <div class="sec-accent" style="background:var(--sadness)"></div>
+          <div>
+            <div id="t-team" class="sec-title">ประวัติผู้จัดทำ</div>
+            <div class="sec-meta muted">ทีม DetoxGen</div>
+          </div>
+          <button class="sec-toggle" aria-expanded="true" aria-label="ย่อ/ขยาย ประวัติผู้จัดทำ">▾</button>
+        </div>
+        <div id="b-team" class="sec-body">
+          <div class="team-grid">
+            <div class="member"><img src="1.jpg" alt="ผู้จัดทำ 1"><h4>นายชณวัษก์ คํานึงคง</h4><p class="muted">สุรวิทยาคาร • ม.5 • 16 ปี</p></div>
+            <div class="member"><img src="3.jpg" alt="ผู้จัดทำ 3"><h4>นายยศกร ฉายแก้ว</h4><p class="muted">สุรวิทยาคาร • ม.5 • 17 ปี</p></div>
+            <div class="member"><img src="4.jpg" alt="ผู้จัดทำ 4"><h4>นายกวินภพ วิชุมา</h4><p class="muted">สุรวิทยาคาร • ม.5 • 17 ปี</p></div>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- sidebar -->
+    <aside class="sidebar" aria-label="สารบัญและช่องทางช่วยเหลือ">
+      <div style="font-weight:700; margin-bottom:8px;">สารบัญ (TOC)</div>
+      <nav class="toc" aria-label="สารบัญ">
+        <a href="#sec-overview">ภาพรวม</a>
+        <a href="#sec-stats">สถิติและความชุก</a>
+        <a href="#sec-gas">กลไกทางสรีรวิทยา</a>
+        <a href="#sec-effects">ผลกระทบต่อสมองและร่างกาย</a>
+        <a href="#sec-youth">บริบทวัยรุ่น</a>
+        <a href="#sec-management">การจัดการและการรักษา</a>
+        <a href="#sec-help">ช่องทางขอความช่วยเหลือ</a>
+        <a href="#sec-gallery">ภาพกิจกรรม</a>
+        <a href="#sec-tools">เครื่องมือที่ใช้</a>
+        <a href="#sec-impact">ผลกระทบ</a>
+        <a href="#sec-summary">ตารางสรุป</a>
+        <a href="#sec-refs">เอกสารอ้างอิง</a>
+        <a href="#sec-contact">ติดต่อ</a>
+        <a href="#sec-team">ประวัติผู้จัดทำ</a>
+      </nav>
+
+      <div class="hotline" role="region" aria-label="สายด่วนสุขภาพจิต" style="margin-top:14px;">
+        สายด่วนสุขภาพจิต<br><strong style="font-size:1.35rem">1323</strong><br><small>บริการฟรี 24 ชั่วโมง</small>
+      </div>
+
+      <div style="margin-top:12px; font-size:0.92rem; color:var(--muted);">
+        จุดเด่นของเว็บ:
+        <ul style="padding-left:18px; margin:8px 0;">
+          <li>อ่านง่ายด้วยการจัด <em>sections</em> ที่กระชับ</li>
+          <li>ลูกเล่นหัวข้อ: ย่อ/ขยาย และอนิเมชันเมื่อเลื่อน</li>
+          <li>บรรยากาศสบายตาด้วยพื้นหลังและลูกบอลเคลื่อนไหว</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer style="text-align:center;padding:18px 6px;color:var(--muted);position:relative;z-index:10;">© 2025 โครงการ Mind Media – ทีม DetoxGen | เพื่อเยาวชนไทยมีสุขภาพจิตที่สมดุล</footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">ยังไม่มีหน้าเกมในขณะนี้ — ปุ่มเตรียมพร้อมไว้แล้ว</div>
+
+<script>
+  // Reveal observer
+  (function(){
+    const sections = document.querySelectorAll('.section');
+    const io = new IntersectionObserver((entries)=> {
+      entries.forEach(ent=>{
+        if(ent.isIntersecting) ent.target.classList.add('in-view');
+      });
+    }, { threshold: 0.12 });
+    sections.forEach(s => io.observe(s));
+  })();
+
+  // Toggle collapse/expand on header click or toggle button
+  document.addEventListener('click', function(e){
+    const header = e.target.closest('.sec-header');
+    const toggle = e.target.closest('.sec-toggle');
+    if(header){
+      const article = header.closest('.section');
+      article.classList.toggle('collapsed');
+      const btn = article.querySelector('.sec-toggle');
+      const expanded = !(article.classList.contains('collapsed'));
+      if(btn) btn.setAttribute('aria-expanded', expanded);
+    } else if(toggle){
+      const article = toggle.closest('.section');
+      article.classList.toggle('collapsed');
+      const expanded = !(article.classList.contains('collapsed'));
+      toggle.setAttribute('aria-expanded', expanded);
+    }
+  }, { passive:true });
+
+  // Keyboard accessibility for header (Enter / Space)
+  document.addEventListener('keydown', function(e){
+    if((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.closest && document.activeElement.closest('.sec-header')){
+      e.preventDefault();
+      document.activeElement.closest('.sec-header').click();
+    }
+  });
+
+  // Smooth scroll for TOC
+  document.querySelectorAll('.toc a').forEach(a=>{
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      const id = this.getAttribute('href').slice(1);
+      const el = document.getElementById(id);
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      setTimeout(()=> el.focus({preventScroll:true}), 600);
+    });
+  });
+
+  // Copy hotline
+  function copyHotline(){
+    if(navigator.clipboard){
+      navigator.clipboard.writeText('1323').then(()=> alert('คัดลอกหมายเลข 1323 แล้ว'));
+    } else {
+      prompt('คัดลอกหมายเลข 1323:', '1323');
+    }
+  }
+
+  // Ensure toggles default true
+  document.querySelectorAll('.section').forEach(s=>{
+    const btn = s.querySelector('.sec-toggle');
+    if(btn) btn.setAttribute('aria-expanded','true');
+  });
+
+  // Game-ready button: navigate to the requested game page
+  (function(){
+    const btn = document.getElementById('game-ready-btn');
+    const gameUrl = 'game.html'; // changed from external URL to local game page
+    if(!btn) return;
+
+    // On click: navigate to local game.html (same tab)
+    btn.addEventListener('click', function(e){
+      // keep a brief pressed state for accessibility
+      btn.setAttribute('aria-pressed', 'true');
+      // navigate to local game page
+      window.location.href = gameUrl;
+    });
+
+    // Also handle keyboard activation explicitly to ensure consistent behavior
+    btn.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        window.location.href = gameUrl;
+      }
+    });
+  })();
+
+  // BACKGROUND PARALLAX (mouse + scroll) - light & throttled
+  (function(){
+    const bg = document.querySelector('.bg');
+    const blobs = Array.from(document.querySelectorAll('.blob'));
+    if(!bg || blobs.length===0) return;
+
+    let lastMove = 0;
+    const throttle = 40; // ms
+    window.addEventListener('mousemove', (e) => {
+      const now = Date.now();
+      if(now - lastMove < throttle) return;
+      lastMove = now;
+      const { innerWidth, innerHeight } = window;
+      const x = (e.clientX / innerWidth - 0.5) * 2; // -1 .. 1
+      const y = (e.clientY / innerHeight - 0.5) * 2; // -1 .. 1
+      blobs.forEach((b, i) => {
+        const speed = parseFloat(b.dataset.speed || (0.12 + i*0.02));
+        const tx = x * 20 * speed;
+        const ty = y * 14 * speed;
+        b.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+      });
+      bg.style.transform = `translate3d(${x * 6}px, ${y * 4}px, 0)`;
+    });
+
+    let lastScroll = window.scrollY;
+    window.addEventListener('scroll', () => {
+      const sy = window.scrollY;
+      const diff = sy - lastScroll;
+      lastScroll = sy;
+      blobs.forEach((b, i) => {
+        const base = b._base || 0;
+        const speed = parseFloat(b.dataset.speed || 0.15);
+        const newBase = base + diff * 0.02 * speed;
+        b._base = newBase;
+        b.style.transform = `translate3d(${(b._mouseX||0) + newBase}px, ${(b._mouseY||0) + newBase/1.6}px, 0)`;
+      });
+    });
+
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(media.matches){
+      window.removeEventListener('mousemove', ()=>{});
+      window.removeEventListener('scroll', ()=>{});
+      blobs.forEach(b=> b.style.transform='none');
+      bg.style.transform='none';
+    }
+  })();
+</script>
+</body>
+</html>
